@@ -27,6 +27,17 @@ test("verify passes an in-scope change", async () => {
   await fs.rm(root, { recursive: true, force: true });
 });
 
+test("file_contains rejects a missing file without a separate file_exists assertion", async (t) => {
+  const root = await workspace();
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const assertions = [{ type: "file_contains", path: "src/feature.js", pattern: "export" }];
+  const result = await verifyContract({ ...contract, assertions }, { root });
+  assert.equal(result.ok, false);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].rule, "file-contains");
+  assert.equal(result.findings[0].file, "src/feature.js");
+});
+
 test("verify rejects denied and out-of-scope changes", async () => {
   const root = await workspace();
   await fs.writeFile(path.join(root, "secret.pem"), "not-a-real-key\n");
