@@ -47,6 +47,9 @@ async function evaluateAssertion(assertion, root) {
   if (assertion.type === "file_not_exists" && exists) {
     return finding("file-not-exists", "error", `${assertion.path} exists but must not`, assertion.path);
   }
+  if (assertion.type === "file_contains" && !exists) {
+    return finding("file-contains", "error", `${assertion.path} does not exist`, assertion.path);
+  }
   if (!exists || !["file_contains", "file_not_contains"].includes(assertion.type)) return null;
   const content = await fs.readFile(target, "utf8");
   const matched = content.includes(assertion.pattern);
